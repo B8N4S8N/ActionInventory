@@ -20,84 +20,52 @@ import Desk from "./Desk";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const db = url && key ? createClient(url, key) : null;
-const chapters = [
+const beats = [
   [
-    "Capture",
-    "Photograph a delivery. Choose a room and review each quantity before it reaches the shelf.",
+    "MWVCAA   /   Inventory",
+    "Action",
+    "OS",
+    "Track what comes in, what goes out, and what the next shift needs.",
   ],
   [
-    "Consolidate",
-    "Different brands, one supply. Count toilet paper by the roll, whatever the packaging.",
+    "01   /   Receive",
+    "Stock the",
+    "shelf.",
+    "Two cases arrive. Add a photo and confirm 24 rolls per case. The supply room now holds 48 rolls.",
   ],
   [
-    "Track",
-    "See what came in, what went out and what the next shift will find.",
+    "02   /   Pull",
+    "Log the",
+    "handoff.",
+    "Take 18 rolls upstairs. Record the pull so the next shift knows there are 30 left.",
   ],
   [
-    "Anticipate",
-    "Set a minimum for each shelf. Review a shortage before the last roll leaves the room.",
+    "03   /   Restock",
+    "Catch the",
+    "shortfall.",
+    "Another 12 go out. With 18 left, you’re below the minimum of 24. Review a refill before the shelf runs empty.",
+  ],
+  [
+    "Tanner Project   /   Invite only",
+    "Your shift",
+    "starts here.",
+    "Open Action OS on your phone or desktop. Add it to your home screen for quick access.",
   ],
 ];
-function Tour() {
-  return (
-    <div id="tour">
-      {chapters.map(([title, description], i) => (
-        <section className={"scene s" + i} key={title}>
-          <div>
-            <small>HOW IT WORKS　 /　0{i + 1} OF 04</small>
-            <h2>{title}.</h2>
-            <p>{description}</p>
-          </div>
-          <article className="demo">
-            <small>ILLUSTRATIVE WORKFLOW</small>
-            {i === 0 ? (
-              <>
-                <div className="scan">
-                  <PackageOpen size={104} strokeWidth={1} />
-                  <Camera />
-                </div>
-                <b>Utility room · Receive stock</b>
-              </>
-            ) : i === 1 ? (
-              <>
-                <div className="split">
-                  <span>2 × 12 rolls</span>
-                  <span>1 × 24 rolls</span>
-                </div>
-                <Layers />
-                <h3>48 rolls</h3>Toilet paper
-              </>
-            ) : i === 2 ? (
-              <>
-                {[
-                  "Opening balance|24",
-                  "Received|+48",
-                  "Pulled|−6",
-                  "On hand|66 rolls",
-                ].map((v) => (
-                  <div className="line" key={v}>
-                    {v.split("|")[0]}
-                    <b>{v.split("|")[1]}</b>
-                  </div>
-                ))}
-              </>
-            ) : (
-              <>
-                <Box />
-                <h3>8 rolls left</h3>
-                <progress value={8} max={24} />
-                <p>Below minimum of 12</p>
-                <b>Restock 16 to reach 24</b>
-              </>
-            )}
-          </article>
-        </section>
-      ))}
-    </div>
-  );
+function jump(i: number) {
+  const el = document.querySelector(".story")!;
+  window.scrollTo({
+    top:
+      el.getBoundingClientRect().top +
+      scrollY +
+      ((el.clientHeight - el.firstElementChild!.clientHeight) * i) / 4,
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
 }
 export default function Page() {
-  const [theme, T] = useState("system"),
+  const [theme, T] = useState("dark"),
     [mode, M] = useState(""),
     [data, D] = useState<any>(),
     [msg, S] = useState(""),
@@ -115,7 +83,7 @@ export default function Page() {
     D(data);
   }
   useEffect(() => {
-    T(localStorage.theme || "system");
+    T(localStorage.theme || "dark");
     navigator.serviceWorker?.register("/sw.js").catch(() => {});
     if (
       location.pathname === "/app" ||
@@ -123,6 +91,7 @@ export default function Page() {
     ) {
       if (!db) {
         open("Sign in");
+        S("Inventory connection pending.");
         return;
       }
       db.auth.getUser().then(async ({ data }) => {
@@ -192,60 +161,81 @@ export default function Page() {
         <Desk {...{ data, db, read, themeBtn }} />
       ) : (
         <>
-          <header>
-            <a className="brand" href="/">
-              <img src="/icon-192.png" alt="" />
-              action os
-            </a>
-            <nav>
-              {themeBtn}
-              <button className="outline" onClick={() => open("Sign in")}>
-                Sign in <ArrowUpRight size={17} />
-              </button>
-            </nav>
-          </header>
-          <section className="hero">
-            <div className="copy">
-              <small>MWVCAA　 /　 INVENTORY</small>
-              <h1>
-                Know what <br />
-                you have.
-                <br />
-                <em>
-                  Know what <br />
-                  you need.
-                </em>
-              </h1>
-              <p>
-                Keep supplies moving across shifts, from the first delivery to
-                the next order.
-              </p>
-              <button onClick={() => open("Request access")}>
-                Request access <ArrowUpRight size={19} />
-              </button>
+          <div className="story">
+            <div className="stage">
+              <Art />
+              <header>
+                <a className="brand" href="/">
+                  <img src="/icon-192.png" alt="" />
+                  Action OS
+                </a>
+                <nav>
+                  {themeBtn}
+                  <button className="outline" onClick={() => open("Sign in")}>
+                    Sign in <ArrowUpRight size={17} />
+                  </button>
+                </nav>
+              </header>
+
+              {beats.map(([tag, title, word, body], i) => (
+                <section key={tag} className="beat">
+                  <small>{tag}</small>
+                  <h1>
+                    {title}
+                    {i === 0 ? " " : <br />}
+                    <em>{word}</em>
+                  </h1>
+                  <p>{body}</p>
+                  {i === 0 || i === 4 ? (
+                    <button onClick={() => open("Request access")}>
+                      Request access <ArrowUpRight size={18} />
+                    </button>
+                  ) : (
+                    <button className="outline" onClick={() => jump(i + 1)}>
+                      {i === 3 ? "Open access options" : "Next step"}{" "}
+                      <ArrowDown size={16} />
+                    </button>
+                  )}
+                  {i === 4 && (
+                    <div className="credit">
+                      Made by Ryan with ❤️ for MWVCAA
+                    </div>
+                  )}
+                </section>
+              ))}
+              <div className="glass">
+                <small>Supply room　 /　 Demo</small>
+                <h3>Toilet paper</h3>
+                <div className="meter" />
+                <div className="stats">
+                  {[
+                    "48 rolls　 +24 × 2",
+                    "30 rolls　 −18",
+                    "18 rolls　 Low stock",
+                  ].map((x) => (
+                    <b key={x}>{x}</b>
+                  ))}
+                </div>
+              </div>
+              <div className="rail">
+                <button onClick={() => jump(1)}>
+                  Explore <ArrowDown size={15} />
+                </button>
+                <nav>
+                  {beats.map(([tag], i) => (
+                    <button
+                      key={tag}
+                      aria-label={tag}
+                      onClick={() => jump(i)}
+                    />
+                  ))}
+                </nav>
+                <button onClick={() => jump(4)}>
+                  Access <ArrowUpRight size={15} />
+                </button>
+              </div>
             </div>
-            <Art />
-          </section>
-          <a href="#tour" className="scroll">
-            <ArrowDown size={16} /> Explore the workflow
-          </a>
-          <Tour />
-          <section className="end">
-            <small>ACTION OS　 /　 INVENTORY</small>
-            <h2>
-              Better systems.
-              <br />
-              <em>More room for people.</em>
-            </h2>
-            <p>Open the app on your phone or save it to your home screen.</p>
-            <button onClick={() => open("Request access")}>
-              Request access <ArrowUpRight />
-            </button>
-            <button className="outline" onClick={() => open("Sign in")}>
-              Sign in
-            </button>
-            <footer>Made by Ryan with ❤️ for MWVCAA.</footer>
-          </section>
+          </div>
           <dialog ref={modal}>
             <form onSubmit={submit}>
               <div className="line">
