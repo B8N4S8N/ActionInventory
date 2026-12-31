@@ -215,6 +215,57 @@ export default function Desk({
           </button>
         </nav>
       </header>
+      <details>
+        <summary style={{ cursor: "pointer" }}>Set Action OS password</summary>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const values = new FormData(form);
+            if (values.get("new") !== values.get("repeat"))
+              return S("Passwords must match.");
+            B(true);
+            try {
+              const { error } = await db.auth.updateUser({
+                password: String(values.get("new")),
+              });
+              if (error) S(error.message);
+              else {
+                form.reset();
+                S(
+                  "Password saved. Use your work email and this password next time.",
+                );
+              }
+            } catch {
+              S("Unable to save. Check your connection.");
+            } finally {
+              B(false);
+            }
+          }}
+        >
+          <label>
+            New password · 12 characters minimum
+            <input
+              type="password"
+              autoComplete="new-password"
+              name="new"
+              minLength={12}
+              required
+            />
+          </label>
+          <label>
+            Confirm password
+            <input
+              type="password"
+              autoComplete="new-password"
+              name="repeat"
+              minLength={12}
+              required
+            />
+          </label>
+          <button disabled={busy}>Save password</button>
+        </form>
+      </details>
       <small>TANNER PROJECT　 /　{d.role}</small>
       <div className="line">
         <h2>{page}</h2>

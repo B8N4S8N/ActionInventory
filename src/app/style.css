@@ -895,5 +895,306 @@ main:has(.market) dialog h3 {
     border-radius: 16px;
   }
 }
-.market h1 br:first-child {display:block}
-@media(max-width:700px){.market h1{font-size:8.65vw}}
+.market h1 br:first-child {
+  display: block;
+}
+@media (max-width: 700px) {
+  .market h1 {
+    font-size: 8.65vw;
+  }
+}
+main:has(.market) {
+  --paper: #fffaf0;
+  --black: #101625;
+  --blue: #003fcb;
+  --ink: var(--black);
+  --bg: var(--paper);
+  --tint: #354158;
+  --panel: #fff;
+  --accent: var(--blue);
+  color-scheme: light;
+}
+main[data-theme="dark"]:has(.market) {
+  --paper: #080f21;
+  --black: #fffaf0;
+  --blue: #ffb429;
+  --panel: #101b35;
+  --tint: #ccdaef;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  main[data-theme="system"]:has(.market) {
+    --paper: #080f21;
+    --black: #fffaf0;
+    --blue: #ffb429;
+    --panel: #101b35;
+    --tint: #ccdaef;
+    color-scheme: dark;
+  }
+}
+.market {
+  padding: 0;
+  background: var(--paper);
+  color: var(--black);
+}
+.market > * {
+  width: min(88%, 1240px);
+}
+.market header {
+  border: 0;
+  height: 76px;
+}
+.market header .outline,
+.market .primary,
+.market .closing button {
+  border-radius: 40px;
+  background: var(--black);
+  color: var(--paper);
+  box-shadow: none;
+}
+.market .lead {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  grid-template-columns: 51% 49%;
+  padding: 0;
+  align-items: stretch;
+  border-block: 1px solid var(--line);
+}
+.pitch {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5vw 1vw 5vw max(6vw, calc(50vw - 620px));
+}
+.market .lead h1 {
+  font: 780 6.25vw/0.99 "Montserrat Variable";
+  letter-spacing: -0.09em;
+  margin: 2.25vw 0 0;
+}
+.market .lead em {
+  font: italic 480 1.5em/0.98 "Newsreader Variable";
+  letter-spacing: -0.085em;
+  color: var(--blue);
+}
+.pitch p {
+  max-width: 36ch;
+  font-size: clamp(15px, 1.36vw, 23px);
+  margin: 1vw 0 2.4vw;
+}
+.market .lead nav {
+  gap: 10px;
+}
+.market .lead .primary,
+.market .lead .outline {
+  border-radius: 50px;
+  font-size: 14px;
+  padding: 16px 23px;
+}
+.market .lead .primary {
+  background: var(--blue);
+  color: var(--paper);
+  box-shadow: none;
+}
+.market .lead .primary:hover {
+  color: var(--paper);
+}
+.stillLife {
+  position: relative;
+  background: #0010df;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: 100%;
+  align-self: center;
+}
+.stillLife img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.market .stillLife button {
+  position: absolute;
+  padding: 0;
+  border-radius: 50%;
+  height: 36px;
+  width: 36px;
+  background: white;
+  color: #101625;
+  transform: translate(-50%, -50%);
+  font: 500 24px Arial;
+  box-shadow:
+    0 0 0 7px #ffffff40,
+    0 3px 16px #1116;
+  transition: box-shadow 0.3s;
+}
+.stillLife button:hover,
+.stillLife button[aria-pressed="true"] {
+  background: #ffbe34;
+  box-shadow: 0 0 0 10px #ffbe3455;
+  z-index: 2;
+}
+.stillLife span {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(100% + 10px);
+  background: #091226f2;
+  color: white;
+  padding: 12px 18px;
+  font: 690 15px "Montserrat Variable";
+  border-radius: 13px;
+  box-shadow: 0 6px 24px #00114633;
+  text-align: left;
+  pointer-events: none;
+  animation: tagin 0.22s ease-out;
+}
+.stillLife b {
+  display: block;
+  font-size: 12px;
+  color: #ffcf67;
+  margin-top: 4px;
+}
+@keyframes tagin {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+.market .demoTitle {
+  margin: 78px auto 32px;
+  display: grid;
+  grid-template-columns: 1fr 0.8fr;
+  align-items: end;
+}
+.demoTitle small {
+  grid-column: 1/-1;
+}
+.demoTitle h2 {
+  margin: 12px 0 0;
+}
+.demoTitle p {
+  margin: 0;
+}
+.market .preview {
+  border-radius: 18px;
+  box-shadow: 0 12px 40px #00224410;
+  border: 1px solid var(--line);
+}
+.market .tools {
+  background: #063ac7;
+  color: white;
+}
+.tools small,
+.market .tools button {
+  color: white;
+}
+.market #features {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 6%;
+  padding: 110px 0 70px;
+}
+#features .emblem {
+  width: 54%;
+  margin-left: 6%;
+}
+.indexList details {
+  border-top: 1px solid var(--line);
+}
+.indexList summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  font-size: clamp(17px, 1.52vw, 24px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  padding: 24px 0;
+}
+.indexList summary svg {
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.indexList summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.indexList details[open] summary:after {
+  content: "−";
+}
+.indexList p {
+  margin: 0 22px 28px 42px;
+}
+.market .closing {
+  background: #ffb629;
+  color: #07172e;
+  width: 100%;
+  padding: 70px 5%;
+}
+.market .closing p {
+  color: #07172e;
+}
+.market footer {
+  margin: 0 auto;
+}
+@media (max-width: 940px) {
+  .market .lead .primary,
+  .market .lead .outline {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .pitch {
+    padding-block: 22px;
+  }
+  .market .demoTitle {
+    display: block;
+  }
+  .demoTitle p {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .market .lead,
+  .market #features {
+    display: block;
+  }
+  .pitch {
+    padding: 36px 5% 30px;
+    align-items: center;
+  }
+  .market .lead h1 {
+    font-size: 12.4vw;
+    margin: 19px 0 0;
+  }
+  .pitch p {
+    margin: 10px auto 21px;
+    font-size: 15px;
+  }
+  .market header {
+    height: 62px;
+  }
+  .market .demoTitle {
+    margin: 48px auto 22px;
+  }
+  .market #features {
+    padding: 62px 0 35px;
+  }
+  #features .emblem {
+    width: 135px;
+    margin: -12px auto 12px;
+  }
+  .indexList summary {
+    padding: 18px 0;
+  }
+  .stillLife span {
+    font-size: 13px;
+  }
+  .market .stillLife button {
+    width: 31px;
+    height: 31px;
+  }
+  .market .lead nav {
+    gap: 7px;
+  }
+}
