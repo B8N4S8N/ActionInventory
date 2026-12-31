@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
+import Permissions, { type AccessData, type Settings } from "./Permissions";
+import Setup from "./Setup";
 import Desk from "../Desk";
 import "./workspace.css";
 
@@ -16,11 +18,12 @@ type Membership = {
   site: string | null;
 };
 type Invite = { code: string; agency: string; facility: string; job: string };
-type Team = {
+type Team = AccessData & {
   pending: {
     token: string;
     profile_name: string;
     email: string;
+    settings: Settings;
     access_level: string;
     facility: string;
     expires: string;
@@ -28,6 +31,7 @@ type Team = {
   staff: {
     person: string;
     profile_name: string;
+    settings: Settings;
     access_level: string;
     facility: string;
   }[];
@@ -159,9 +163,11 @@ export default function Workspace() {
     I({ ...data, scope });
   }
   useEffect(() => {
-    I(undefined);
-    A(undefined);
-    if (!current?.site_id) return;
+    if (!current?.site_id) {
+      I(undefined);
+      A(undefined);
+      return;
+    }
     let live = true;
     const refresh = async () => {
       try {
@@ -507,7 +513,7 @@ export default function Workspace() {
             )}
             {!sites.some((s) => s.job === "owner") && (
               <details open={!current} className="wcard">
-                <summary>Start your own free organization</summary>
+                <summary>Step 1 · Create your organization</summary>
                 <form
                   onSubmit={submit(async ({ title }) => {
                     const org = await rpc("start_free_workspace", { title });
@@ -519,8 +525,8 @@ export default function Workspace() {
                     <input name="title" required maxLength={90} />
                   </label>
                   <p>
-                    You’ll own this empty workspace. Add facilities and storage
-                    rooms when you’re ready.
+                    Start with an empty workspace. Next you can add facilities,
+                    storage areas, permission templates and employees.
                   </p>
                   <button disabled={busy}>Create free workspace</button>
                 </form>
@@ -535,138 +541,104 @@ export default function Workspace() {
                 <p>
                   {current.employee} · {current.job}
                 </p>
-                {current.job === "owner" && !current.site_id && (
-                  <form
-                    className="wcard"
-                    onSubmit={submit(async ({ name }) => {
-                      await rpc("workspace_admin", {
-                        target: current.org_id,
-                        operation: "site",
-                        value: name,
-                      });
-                      await load(current.org_id);
-                      M(
-                        "Facility created. Choose New room to add your first storage room.",
-                      );
-                    })}
+                {current.job === "owner" && (
+                  <Setup
+                    key={scope}
+                    org={current.org_id}
+                    site={current.site_id}
+                    name={current.site}
+                    rooms={
+                      inventory?.scope === scope ? inventory?.rooms || [] : []
+                    }
+                    rpc={rpc}
+                    saved={async (id) => {
+                      await load();
+                      F(id);
+                      if (id === scope) await read();
+                    }}
                   >
-                    <h2>Add your first facility</h2>
-                    <label>
-                      Facility name
-                      <input required name="name" maxLength={90} />
-                    </label>
-                    <button disabled={busy}>Add facility</button>
-                  </form>
-                )}
-                {current.job === "owner" && current.site_id && team && (
-                  <details className="wcard" key={scope}>
-                    <summary>Manage facilities and employees</summary>
-                    <div className="wgrid">
-                      <form
-                        onSubmit={submit(async ({ name }) => {
-                          await admin("site", name);
-                          M("Facility added. Select it above to invite staff.");
-                        })}
-                      >
-                        <label>
-                          New facility
-                          <input name="name" maxLength={90} required />
-                        </label>
-                        <button disabled={busy}>Add facility</button>
-                      </form>
-                      <form
-                        onSubmit={submit(async (v) => {
-                          await rpc("invite_staff", {
-                            target: current.org_id,
-                            site: scope,
-                            ...v,
-                          });
-                          await load();
-                          M(
-                            "Profile saved. Ask the employee to sign in with that email within 72 hours. No email was sent.",
+                    {team && (
+                      <>
+                        <Permissions
+                          data={team}
+                          facilities={sites.filter(
+                            (s) => s.org_id === current.org_id,
+                          )}
+                          save={async (args) => {
+                            await rpc("profile_settings", {
+                              ...args,
+                              target: current.org_id,
+                            });
+                            await load();
+                          }}
+                        />
+                        <h3>Organization directory</h3>
+                        {[...team.pending, ...team.staff].map((p) => {
+                          const waiting = "token" in p,
+                            id = waiting ? p.token : p.person;
+                          return (
+                            <div className="wbar" key={id}>
+                              <span>
+                                {p.profile_name} · {p.settings.title} ·{" "}
+                                {sites
+                                  .filter(
+                                    (s) =>
+                                      s.site_id && p.settings.sites[s.site_id],
+                                  )
+                                  .map((s) => s.site)
+                                  .join(", ") || "No access"}{" "}
+                                {waiting
+                                  ? "· Pending · " +
+                                    p.email +
+                                    " · expires " +
+                                    new Date(p.expires).toLocaleString()
+                                  : "· Active"}
+                              </span>
+                              {"token" in p && (
+                                <button
+                                  className="outline"
+                                  onClick={() =>
+                                    run(async () => {
+                                      await navigator.clipboard.writeText(
+                                        location.origin +
+                                          "/app?signup=1#invite=" +
+                                          p.token,
+                                      );
+                                      M(
+                                        "Private invitation link copied. Share it directly with " +
+                                          p.profile_name +
+                                          ".",
+                                      );
+                                    })
+                                  }
+                                >
+                                  Copy invite link
+                                </button>
+                              )}
+                              <button
+                                disabled={busy}
+                                className="outline"
+                                onClick={() => {
+                                  if (
+                                    confirm(
+                                      "Remove access for " +
+                                        p.profile_name +
+                                        "?",
+                                    )
+                                  )
+                                    void run(() =>
+                                      admin(waiting ? "revoke" : "remove", id),
+                                    );
+                                }}
+                              >
+                                {waiting ? "Revoke" : "Remove access"}
+                              </button>
+                            </div>
                           );
                         })}
-                      >
-                        <strong>Invite to {current.site}</strong>
-                        <label>
-                          Employee name
-                          <input name="employee" required maxLength={100} />
-                        </label>
-                        <label>
-                          Work email
-                          <input type="email" name="address" required />
-                        </label>
-                        <label>
-                          Inventory role
-                          <select name="job">
-                            <option value="staff">
-                              Staff · receive and pull
-                            </option>
-                            <option value="manager">
-                              Manager · review and restock
-                            </option>
-                          </select>
-                        </label>
-                        <button disabled={busy}>Save in-app invitation</button>
-                      </form>
-                    </div>
-                    <h3>Organization directory</h3>
-                    {[...team.pending, ...team.staff].map((p) => {
-                      const waiting = "token" in p,
-                        id = waiting ? p.token : p.person;
-                      return (
-                        <div className="wbar" key={id}>
-                          <span>
-                            {p.profile_name} · {p.access_level} ·{" "}
-                            {sites.find((s) => s.site_id === p.facility)?.site}{" "}
-                            {waiting
-                              ? "· Pending · " +
-                                p.email +
-                                " · expires " +
-                                new Date(p.expires).toLocaleString()
-                              : "· Active"}
-                          </span>
-                          {"token" in p && (
-                            <button
-                              className="outline"
-                              onClick={() =>
-                                run(async () => {
-                                  await navigator.clipboard.writeText(
-                                    location.origin +
-                                      "/app?signup=1#invite=" +
-                                      p.token,
-                                  );
-                                  M(
-                                    "Private invitation link copied. Share it directly with " +
-                                      p.profile_name +
-                                      ".",
-                                  );
-                                })
-                              }
-                            >
-                              Copy invite link
-                            </button>
-                          )}
-                          <button
-                            disabled={busy}
-                            className="outline"
-                            onClick={() => {
-                              if (
-                                confirm(
-                                  "Remove access for " + p.profile_name + "?",
-                                )
-                              )
-                                void run(() =>
-                                  admin(waiting ? "revoke" : "remove", id),
-                                );
-                            }}
-                          >
-                            {waiting ? "Revoke" : "Remove access"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </details>
+                      </>
+                    )}
+                  </Setup>
                 )}
               </>
             )}
@@ -676,7 +648,7 @@ export default function Workspace() {
       {current?.site_id && inventory?.scope === scope && db && (
         <Desk
           key={scope}
-          data={inventory!}
+          data={{ ...inventory!, facilityName: current.site }}
           db={db}
           read={read}
           themeBtn={null}

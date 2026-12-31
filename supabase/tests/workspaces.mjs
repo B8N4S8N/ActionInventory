@@ -15,7 +15,12 @@ grant usage on schema storage,auth to authenticated;
 grant select,insert on storage.objects to authenticated;
 alter function auth.uid() security definer;
 create table storage.buckets(id text,name text,public boolean,file_size_limit int,allowed_mime_types text[]);`);
-for (const file of ["001_inventory", "002_workspaces"])
+for (const file of [
+  "001_inventory",
+  "002_workspaces",
+  "003_permissions",
+  "004_facility_setup",
+])
   await db.exec(
     readFileSync(
       new URL("../migrations/" + file + ".sql", import.meta.url),
@@ -154,6 +159,96 @@ assert.equal((await inv(site)).stock[0].qty, 4);
 const person = await first("select auth.uid() v");
 await login("admin");
 assert.equal((await inv(other)).stock.length, 0);
+const config = {
+  title: "Test role",
+  sites: {
+    [site]: ["inventory.view", "inventory.pull"],
+    [other]: ["inventory.view"],
+  },
+};
+const profile = async (
+  op,
+  subject = null,
+  settings = config,
+  version = null,
+  address = null,
+) =>
+  (
+    await db.query("select profile_settings($1,$2,$3,$4,$5,$6,$7) as result", [
+      org,
+      op,
+      subject,
+      "Example",
+      JSON.stringify(settings),
+      version,
+      address,
+    ])
+  ).rows[0].result;
+const template = await profile("create");
+await profile("assign", person);
+const updated = {
+  ...config,
+  sites: { [site]: ["inventory.view", "inventory.receive"] },
+};
+await profile("edit", template, updated, 1);
+await assert.rejects(profile("edit", template, config, 1), /changed/);
+await assert.rejects(profile("assign", uid), /Employee required/);
+await assert.rejects(
+  profile("assign", person, {
+    ...config,
+    sites: { [site]: ["inventory.view", "owner"] },
+  }),
+  /Invalid facility/,
+);
+await assert.rejects(
+  profile("assign", person, {
+    ...config,
+    sites: { [crypto.randomUUID()]: ["inventory.view"] },
+  }),
+  /Invalid facility/,
+);
+const directory = await first(
+  "select workspace_admin('" + org + "','list','') v",
+);
+assert.equal(directory.templates[0].revision, 2);
+assert.equal(directory.staff[0].settings.title, "Test role");
+const setup = async (id = null) =>
+  (
+    await db.query("select facility_setup($1,$2,$3,$4) f", [
+      org,
+      id,
+      JSON.stringify({ name: "Third site", shifts: "Day, swing, overnight" }),
+      ["Laundry", "Laundry", "Pantry"],
+    ])
+  ).rows[0].f;
+const third = await setup();
+await setup(third);
+assert.equal((await inv(third)).rooms.length, 2);
+await login("employee");
+await assert.rejects(setup(third), /Owner required/);
+await assert.rejects(profile("create"), /Owner required/);
+assert.deepEqual((await inv(other)).permissions, ["inventory.view"]);
+await assert.rejects(inv(third), /denied/);
+const post = (kind) =>
+  inv(site, "post", {
+    kind,
+    room,
+    id: crypto.randomUUID(),
+    lines: [{ item, qty: 1 }],
+  });
+await post("Pull");
+await assert.rejects(post("Receive"), /Check transaction/);
+await assert.rejects(
+  inv(site, "review", { room, item, status: "Approved" }),
+  /unavailable/,
+);
+assert.equal((await inv(site)).stock[0].qty, 3);
+await login("admin");
+await profile("delete", template, null, 2);
+await profile("assign", person, { ...config, sites: {} });
+await login("employee");
+await assert.rejects(inv(site), /denied/);
+await login("admin");
 await first(
   "select workspace_admin('" + org + "','remove','" + person + "') v",
 );

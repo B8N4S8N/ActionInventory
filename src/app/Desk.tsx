@@ -64,8 +64,9 @@ export default function Desk({
     if (!room && d.rooms.length) R(d.rooms[0].id);
   }, [room, d.rooms]);
   const last = useRef<Row>({});
-  const admin = d.role === "admin",
-    manager = d.role !== "staff",
+  const can = (key: string) => d.permissions.includes("inventory." + key);
+  const admin = can("rooms") || can("products"),
+    manager = can("activity"),
     items: Row[] = d.items,
     rooms: Row[] = d.rooms;
   const item = (id: string) => items.find((v) => v.id === id)!,
@@ -208,7 +209,7 @@ export default function Desk({
       <header>
         <a className="brand" href="/">
           <img src="/icon-192.png" alt="" />
-          action os
+          Action OS
         </a>
         <nav>
           {themeBtn}
@@ -274,7 +275,9 @@ export default function Desk({
           <button disabled={busy}>Save password</button>
         </form>
       </details>
-      <small>TANNER PROJECT　 /　{d.role}</small>
+      <small>
+        Inventory　 /　{d.facilityName}　 /　{d.role}
+      </small>
       <div className="line">
         <h2>{page}</h2>
         <button className="outline" onClick={() => run("read")}>
@@ -304,8 +307,10 @@ export default function Desk({
           "Home",
           "Inventory",
           "Activity",
-          ...(manager ? ["Restock"] : []),
-          ...(admin ? ["New room", "New product", "Opening", "Count"] : []),
+          ...(can("review") ? ["Restock"] : []),
+          ...["New room", "New product", "Opening", "Count"].filter((_, i) =>
+            can(["rooms", "products", "opening", "count"][i]),
+          ),
         ].map((x) => (
           <button
             disabled={busy || (!room && !["Home", "New room"].includes(x))}
@@ -318,7 +323,8 @@ export default function Desk({
         ))}
       </nav>
       <output aria-live="polite">{busy ? "Working…" : msg}</output>
-      {room &&
+      {(can("pull") || can("receive")) &&
+        room &&
         items.length > 0 &&
         (page === "Home" || page === "Receive" || page === "Pull") && (
           <article>
@@ -364,16 +370,23 @@ export default function Desk({
       {page === "Home" && (
         <>
           <div className="split">
-            {["Receive", "Pull"].map((x, i) => (
-              <button
-                key={x}
-                disabled={!room || !items.length || busy}
-                onClick={() => go(x)}
-              >
-                {i ? <PackageMinus /> : <PackagePlus />}
-                {capture ? (i ? "Use supplies" : "Add supplies") : x + " stock"}
-              </button>
-            ))}
+            {["Receive", "Pull"].map(
+              (x, i) =>
+                can(x.toLowerCase()) && (
+                  <button
+                    key={x}
+                    disabled={!room || !items.length || busy}
+                    onClick={() => go(x)}
+                  >
+                    {i ? <PackageMinus /> : <PackagePlus />}
+                    {capture
+                      ? i
+                        ? "Use supplies"
+                        : "Add supplies"
+                      : x + " stock"}
+                  </button>
+                ),
+            )}
           </div>
           {!rooms.length || !items.length ? (
             <p>
@@ -382,7 +395,7 @@ export default function Desk({
                 : "Waiting for inventory setup."}
             </p>
           ) : (
-            manager && (
+            can("review") && (
               <>
                 <h3>{low.length} at or below minimum</h3>
                 <button className="outline" onClick={() => go("Restock")}>
@@ -405,7 +418,7 @@ export default function Desk({
               <button
                 className="tile"
                 key={x.id}
-                disabled={busy}
+                disabled={busy || (!posting && !can("pull"))}
                 onClick={() => {
                   if (!posting) go("Pull");
                   if (!posting || !batch.some((v) => v.item === x.id))
@@ -420,7 +433,7 @@ export default function Desk({
                   {x.name}
                   <small>
                     {stock(x.id)?.qty ?? 0} {x.unit} ·{" "}
-                    {posting ? "Add" : "Pull"}
+                    {posting ? "Add" : can("pull") ? "Pull" : "View only"}
                   </small>
                 </span>
               </button>

@@ -85,3 +85,75 @@
   padding: 12px;
   border-radius: 10px;
 }
+.permissions {
+  border-top: 1px solid #c8d9e6;
+  margin-top: 24px;
+  padding-top: 12px;
+}
+.permissions fieldset {
+  min-width: 0;
+  border: 1px solid #c8d9e6;
+  border-radius: 14px;
+  padding: 18px;
+}
+.permissions legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.permissions .checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 16px;
+}
+.workspace .checks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.workspace .checks input {
+  width: 20px;
+  height: 20px;
+  accent-color: #0044bb;
+  flex: none;
+}
+.workspace .checks label:has(:disabled) {
+  color: #596f85;
+}
+.permissions summary,
+.permissions p {
+  overflow-wrap: anywhere;
+}
+.setup .steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.setup .steps button {
+  font-size: 13px;
+  padding: 10px 14px;
+  min-height: 40px;
+}
+.setup .fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  margin-bottom: 12px;
+}
+.setup textarea {
+  padding: 14px;
+  font: inherit;
+  background: #f6fbff;
+  border: 1px solid #bccfe0;
+  border-radius: 12px;
+  color: #002244;
+}
+.setup h3 {
+  font-size: 21px;
+  margin: 14px 0 2px;
+}
+.setup p {
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}

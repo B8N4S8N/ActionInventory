@@ -169,7 +169,7 @@ const features = [
   [
     Monitor,
     "Give each role the right view",
-    "Staff log stock and see their recent entries. Managers review team activity. Admins manage access and setup.",
+    "Choose who can receive supplies, withdraw stock or review restock requests at each facility.",
   ],
 ] as const;
 export default function Page() {
@@ -224,19 +224,19 @@ export default function Page() {
         </header>
         <section className="lead">
           <div className="pitch">
-            <small>MWVCAA　 /　 Inventory</small>
+            <small>Nonprofit operations</small>
             <h1>
-              Supply room,
+              Action OS
               <br />
-              <em>sorted.</em>
+              <em>for teams.</em>
             </h1>
             <p>
-              Log a delivery from your phone. See what each shift used and how
-              much to reorder, room by room.
+              Set up your sites, give each person the right access and track
+              supplies across shifts with the Inventory module.
             </p>
             <nav>
               <a className="primary" href="#preview">
-                Try the demo <ArrowDown size={18} />
+                Try Inventory <ArrowDown size={18} />
               </a>
               <button
                 className="outline"
@@ -288,7 +288,7 @@ export default function Page() {
         <Preview stock={stock} events={events} log={log} />
         <section id="features">
           <div>
-            <small>Inside Action OS</small>
+            <small>Action OS　 /　 Inventory</small>
             <h2>
               From the shelf
               <br />
