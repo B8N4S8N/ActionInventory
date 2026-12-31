@@ -5,7 +5,7 @@ import "./style.css";
 export const metadata = {
   title: "Action OS · Inventory",
   description:
-    "Receive supplies, track stock and plan your next order across shifts.",
+    "See what’s on hand, track supplies across shifts and plan your next order. Try the interactive inventory demo.",
   manifest: "/manifest.webmanifest",
   icons: { apple: "/icon-192.png" },
 };
