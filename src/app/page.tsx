@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import { createClient } from "@supabase/supabase-js";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -11,6 +10,7 @@ import {
   Box,
   PackageOpen,
   ChevronRight,
+  Check,
   Layers,
 } from "lucide-react";
 import Art from "./Art";
@@ -147,6 +147,7 @@ const features = [
     "Capture a delivery or pull, choose Add or Use, then match the photo to one or more products.",
   ],
   [
+  Check,
     Layers,
     "Count across brands",
     "Keep different brands under one product profile. Search by name, category or alias.",
@@ -162,6 +163,7 @@ const features = [
     "Set a minimum and a target. Managers can review the suggested refill and approve or deny each item.",
   ],
   [
+    Check,
     "Trace a change",
     "Check who moved supplies, when, and how much remained. Filter recent activity and compare usage by product.",
   ],
