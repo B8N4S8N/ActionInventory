@@ -28,28 +28,28 @@ const beats = [
     "Track what comes in, what goes out, and what the next shift needs.",
   ],
   [
-    "01   /   Receive",
-    "Stock the",
-    "shelf.",
-    "Two cases arrive. Add a photo and confirm 24 rolls per case. The supply room now holds 48 rolls.",
+    "01   /   Capture   ·   Demo",
+    "Snap the",
+    "delivery.",
+    "Two cases arrive in the supply room. Take one photo of the labels so the next shift can check the count.",
   ],
   [
-    "02   /   Pull",
-    "Log the",
-    "handoff.",
-    "Take 18 rolls upstairs. Record the pull so the next shift knows there are 30 left.",
+    "02   /   Direction   ·   Demo",
+    "In or",
+    "out?",
+    "Choose Add for a delivery or Use when taking supplies off the shelf. This time, both cases are coming in.",
   ],
   [
-    "03   /   Restock",
-    "Catch the",
-    "shortfall.",
-    "Another 12 go out. With 18 left, you’re below the minimum of 24. Review a refill before the shelf runs empty.",
+    "03   /   Profiles   ·   Demo",
+    "Two cases.",
+    "One profile.",
+    "Match both cases to Toilet paper. Each holds 24 rolls. Check the total before confirming the delivery.",
   ],
   [
-    "Tanner Project   /   Invite only",
-    "Your shift",
-    "starts here.",
-    "Open Action OS on your phone or desktop. Add it to your home screen for quick access.",
+    "04   /   Balance   ·   Demo",
+    "Ready for",
+    "next shift.",
+    "12 rolls on the shelf plus 48 received. The team sees 60 on hand, with the photo attached to the entry.",
   ],
 ];
 function jump(i: number) {
@@ -192,7 +192,7 @@ export default function Page() {
                     </button>
                   ) : (
                     <button className="outline" onClick={() => jump(i + 1)}>
-                      {i === 3 ? "Open access options" : "Next step"}{" "}
+                      {i === 3 ? "See updated count" : "Next step"}{" "}
                       <ArrowDown size={16} />
                     </button>
                   )}
@@ -203,20 +203,6 @@ export default function Page() {
                   )}
                 </section>
               ))}
-              <div className="glass">
-                <small>Supply room　 /　 Demo</small>
-                <h3>Toilet paper</h3>
-                <div className="meter" />
-                <div className="stats">
-                  {[
-                    "48 rolls　 +24 × 2",
-                    "30 rolls　 −18",
-                    "18 rolls　 Low stock",
-                  ].map((x) => (
-                    <b key={x}>{x}</b>
-                  ))}
-                </div>
-              </div>
               <div className="rail">
                 <button onClick={() => jump(1)}>
                   Explore <ArrowDown size={15} />
@@ -231,7 +217,7 @@ export default function Page() {
                   ))}
                 </nav>
                 <button onClick={() => jump(4)}>
-                  Access <ArrowUpRight size={15} />
+                  Finish <ArrowUpRight size={15} />
                 </button>
               </div>
             </div>

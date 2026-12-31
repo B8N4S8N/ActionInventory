@@ -75,7 +75,19 @@ export default function Desk({
       new Date(v.posted).getTime() > Date.now() - Number(days) * 86400000 &&
       (match(item(v.item)) || v.actor.includes(search)),
   );
+  const [capture, setCapture] = useState<File>();
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (!capture) {
+      setPreview("");
+      return;
+    }
+    const href = URL.createObjectURL(capture);
+    setPreview(href);
+    return () => URL.revokeObjectURL(href);
+  }, [capture]);
   function go(x: string) {
+    if (x !== "Receive" && x !== "Pull") setCapture(undefined);
     P(x);
     S("");
     Q("");
@@ -155,7 +167,7 @@ export default function Desk({
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const p: Row = Object.fromEntries(new FormData(e.currentTarget));
-    let file = p.file;
+    let file = capture ?? p.file;
     delete p.file;
     if (page === "Access") return run("member", p);
     if (page === "New room") return run("room", p);
@@ -251,6 +263,49 @@ export default function Desk({
         ))}
       </nav>
       <output aria-live="polite">{busy ? "Working…" : msg}</output>
+      {room &&
+        items.length > 0 &&
+        (page === "Home" || page === "Receive" || page === "Pull") && (
+          <article>
+            <label>
+              {capture ? "Replace photo" : "Start with a photo"}
+              <input
+                type="file"
+                disabled={busy}
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  e.target.value = "";
+                  if (f.size > 6000000) return S("Choose an image under 6 MB.");
+                  S("");
+                  setCapture(f);
+                }}
+              />
+            </label>
+            {capture && (
+              <>
+                <img
+                  style={{ width: "100%", height: 190, objectFit: "contain" }}
+                  src={preview || undefined}
+                  alt="Supplies to match"
+                />
+                <button
+                  disabled={busy}
+                  className="outline"
+                  onClick={() => setCapture(undefined)}
+                >
+                  Remove photo
+                </button>
+                <p>
+                  {page === "Home"
+                    ? "Are you adding or using these supplies?"
+                    : "Match the photo to product profiles below. Enter the total quantity for each product."}
+                </p>
+              </>
+            )}
+          </article>
+        )}
       {page === "Home" && (
         <>
           <div className="split">
@@ -261,7 +316,7 @@ export default function Desk({
                 onClick={() => go(x)}
               >
                 {i ? <PackageMinus /> : <PackagePlus />}
-                {x} stock
+                {capture ? (i ? "Use supplies" : "Add supplies") : x + " stock"}
               </button>
             ))}
           </div>
@@ -351,7 +406,7 @@ export default function Desk({
             Notes {page === "Count" ? "· include reason" : ""}
             <input name="note" required={page === "Count"} />
           </label>
-          {photo}
+          {page !== "Receive" && page !== "Pull" && photo}
           <button disabled={busy || !batch.length}>
             Confirm {page.toLowerCase()}
           </button>

@@ -830,6 +830,77 @@ progress {
     transition: none;
   }
 }
-.stage .beat h1 br{display:block}
-@media(max-width:760px){.stage .beat h1:not(.beat:first-of-type h1){font-size:min(11.2vw,5.9svh);line-height:.99}.stage .beat{top:47%}}
-@media(max-height:540px) and (orientation:landscape){.beat p{font-size:13px;margin:10px 0}.beat h1{font-size:9svh;margin-top:10px}.stage header{height:15svh}.glass{top:53%;padding:10px;width:230px}.rail{bottom:0;padding:0}.beat button{padding:7px 14px}}
+.stage .beat h1 br {
+  display: block;
+}
+@media (max-width: 760px) {
+  .stage .beat h1:not(.beat:first-of-type h1) {
+    font-size: min(11.2vw, 5.9svh);
+    line-height: 0.99;
+  }
+  .stage .beat {
+    top: 47%;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .beat p {
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .beat h1 {
+    font-size: 9svh;
+    margin-top: 10px;
+  }
+  .stage header {
+    height: 15svh;
+  }
+  .glass {
+    top: 53%;
+    padding: 10px;
+    width: 230px;
+  }
+  .rail {
+    bottom: 0;
+    padding: 0;
+  }
+  .beat button {
+    padding: 7px 14px;
+  }
+}
+.stage .object {
+  transition: none;
+}
+.still {
+  display: none;
+}
+.backup canvas {
+  display: none;
+}
+.backup .still {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.still img {
+  width: 65%;
+}
+.stage:not([data-step="0"]) .still img {
+  display: none;
+}
+.still b {
+  padding: 15px;
+  color: var(--type);
+  font-size: clamp(18px, 3vw, 34px);
+}
+[data-step="1"] .still b:after {
+  content: "📷  2 cases × 24 rolls";
+}
+[data-step="2"] .still b:after {
+  content: "+ Add   /   − Use";
+}
+[data-step="3"] .still b:after {
+  content: "Toilet paper   +48";
+}
+[data-step="4"] .still b:after {
+  content: "✓  60 rolls on hand";
+}
