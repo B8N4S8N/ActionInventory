@@ -147,7 +147,6 @@ const features = [
     "Capture a delivery or pull, choose Add or Use, then match the photo to one or more products.",
   ],
   [
-  Check,
     Layers,
     "Count across brands",
     "Keep different brands under one product profile. Search by name, category or alias.",
