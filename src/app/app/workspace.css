@@ -1,0 +1,87 @@
+.workspace {
+  max-width: 1160px;
+  margin: auto;
+  padding: 24px;
+  color: var(--ink);
+}
+.workspace .wbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.workspace a,
+.workspace summary {
+  color: #0044bb;
+  font-weight: 750;
+  cursor: pointer;
+}
+.workspace .wcard {
+  background: white;
+  border: 1px solid #d7e4f1;
+  padding: clamp(16px, 4vw, 36px);
+  border-radius: 22px;
+  margin: 16px auto;
+}
+.workspace .login {
+  max-width: 490px;
+  margin: 6vh auto;
+  display: grid;
+  gap: 16px;
+  box-shadow: 0 16px 55px #00224412;
+}
+.workspace h1,
+.workspace h2 {
+  font:
+    550 clamp(28px, 4vw, 44px)/1.08 "Newsreader Variable",
+    serif;
+  letter-spacing: -0.03em;
+  margin: 24px 0 8px;
+  overflow-wrap: anywhere;
+}
+.workspace form,
+.workspace label {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.workspace label,
+.workspace small {
+  font-size: 14px;
+  font-weight: 650;
+}
+.workspace input,
+.workspace select {
+  width: 100%;
+  padding: 13px;
+  background: #f6fbff;
+  color: #002244;
+  border: 1px solid #bccfe0;
+  border-radius: 10px;
+  font: inherit;
+  min-width: 0;
+}
+.workspace .wgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  gap: 32px;
+  margin: 24px 0;
+}
+.workspace .veil {
+  background: #002244ab;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow: auto;
+  padding: 18px;
+}
+.workspace [role="status"] {
+  background: #fff0cf;
+  color: #603a00;
+  padding: 12px;
+  border-radius: 10px;
+}

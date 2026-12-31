@@ -14,17 +14,22 @@ function Photo({
 }) {
   const [url, set] = useState("");
   useEffect(() => {
-    let active = true;
+    let active = true,
+      objectUrl = "";
     set("");
     if (path)
       db.storage
         .from("supplies")
-        .createSignedUrl(path, 300)
+        .download(path)
         .then(({ data }) => {
-          if (active) set(data?.signedUrl || "");
+          if (active && data) {
+            objectUrl = URL.createObjectURL(data);
+            set(objectUrl);
+          }
         });
     return () => {
       active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [path, db]);
   return url ? (
@@ -55,6 +60,9 @@ export default function Desk({
     [search, Q] = useState(""),
     [batch, L] = useState<Row[]>([]),
     [days, F] = useState("7");
+  useEffect(() => {
+    if (!room && d.rooms.length) R(d.rooms[0].id);
+  }, [room, d.rooms]);
   const last = useRef<Row>({});
   const admin = d.role === "admin",
     manager = d.role !== "staff",
@@ -105,7 +113,7 @@ export default function Desk({
             data: { user },
           } = await db.auth.getUser();
           if (!user) throw Error("Please sign in again.");
-          const path = user.id + "/" + crypto.randomUUID();
+          const path = d.scope + "/" + user.id + "/" + crypto.randomUUID();
           const { error } = await db.storage
             .from("supplies")
             .upload(path, file);
@@ -126,11 +134,11 @@ export default function Desk({
             };
           p = last.current.body;
         }
-        const { error } = await db.rpc("inventory", { op, p });
+        const { error } = await db.rpc("inventory", { scope: d.scope, op, p });
         if (error) throw error;
         last.current = {};
         L([]);
-        if (!["member", "review"].includes(op)) go("Home");
+        if (op !== "review") go("Home");
       }
       try {
         await read();
@@ -169,7 +177,7 @@ export default function Desk({
     const p: Row = Object.fromEntries(new FormData(e.currentTarget));
     let file = capture ?? p.file;
     delete p.file;
-    if (page === "Access") return run("member", p);
+
     if (page === "New room") return run("room", p);
     if (page === "New product") return run("item", { ...p, room }, file);
     if (!batch.length) return S("Select a product first.");
@@ -297,14 +305,10 @@ export default function Desk({
           "Inventory",
           "Activity",
           ...(manager ? ["Restock"] : []),
-          ...(admin
-            ? ["New room", "New product", "Opening", "Count", "Access"]
-            : []),
+          ...(admin ? ["New room", "New product", "Opening", "Count"] : []),
         ].map((x) => (
           <button
-            disabled={
-              busy || (!room && !["Access", "Home", "New room"].includes(x))
-            }
+            disabled={busy || (!room && !["Home", "New room"].includes(x))}
             key={x}
             className={x === page ? "" : "outline"}
             onClick={() => go(x)}
@@ -579,43 +583,6 @@ export default function Desk({
               >
                 Deny
               </button>
-            </article>
-          ))}
-        </>
-      )}
-      {page === "Access" && (
-        <>
-          <p>Approve an email, then give the person the app link to sign in.</p>
-          <form onSubmit={submit}>
-            <input
-              required
-              name="email"
-              type="email"
-              aria-label="Invite email"
-              placeholder="Work email"
-            />
-            <select name="level" aria-label="Role">
-              <option>staff</option>
-              <option>manager</option>
-            </select>
-            <button disabled={busy}>Allow access</button>
-          </form>
-          {d.members.map((v: Row) => (
-            <article key={v.email}>
-              {v.name} {v.email} · {v.level}
-              <nav>
-                {v.level !== "admin" &&
-                  ["staff", "manager", "denied"].map((level) => (
-                    <button
-                      disabled={busy}
-                      className="outline"
-                      key={level}
-                      onClick={() => run("member", { email: v.email, level })}
-                    >
-                      {level}
-                    </button>
-                  ))}
-              </nav>
             </article>
           ))}
         </>
