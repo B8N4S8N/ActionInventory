@@ -38,12 +38,12 @@ language plpgsql security definer set search_path='' as $$
 declare result uuid;
 begin
  if action_private.verified_email() is null then raise exception 'Verify email first'; end if;
+ if length(trim(title)) not between 1 and 90 then raise exception 'Check organization name';end if;
  insert into action_private.orgs(name,owner_id) values(trim(title),auth.uid())
  on conflict(owner_id) do nothing returning id into result;
  if result is null then
   select id into result from action_private.orgs where owner_id=auth.uid();
  else
-  insert into action_private.facilities(org,name) values(result,'Main');
   insert into action_private.members values(result,auth.uid(),action_private.verified_email(),'owner',null);
  end if;
  return result;

@@ -12,8 +12,8 @@ type Membership = {
   organization: string;
   employee: string;
   job: string;
-  site_id: string;
-  site: string;
+  site_id: string | null;
+  site: string | null;
 };
 type Invite = { code: string; agency: string; facility: string; job: string };
 type Team = {
@@ -51,7 +51,7 @@ export default function Workspace() {
   const [scope, F] = useState(""),
     [team, A] = useState<Team>(),
     [inventory, I] = useState<Record<string, any>>();
-  const current = sites.find((s) => s.site_id === scope);
+  const current = sites.find((s) => (s.site_id ?? s.org_id) === scope);
   async function run(task: () => Promise<void>) {
     B(true);
     M("");
@@ -71,12 +71,11 @@ export default function Workspace() {
     W(list);
     P(inbox);
     D(prompt && inbox.length > 0);
-    F(
-      list.find((s) => s.org_id === preferred)?.site_id ||
-        list.find((s) => s.site_id === scope)?.site_id ||
-        list[0]?.site_id ||
-        "",
-    );
+    const chosen =
+      list.find((s) => s.org_id === preferred) ??
+      list.find((s) => (s.site_id ?? s.org_id) === scope) ??
+      list[0];
+    F(chosen?.site_id ?? chosen?.org_id ?? "");
     return inbox;
   }
   useEffect(() => {
@@ -162,7 +161,7 @@ export default function Workspace() {
   useEffect(() => {
     I(undefined);
     A(undefined);
-    if (!current) return;
+    if (!current?.site_id) return;
     let live = true;
     const refresh = async () => {
       try {
@@ -440,8 +439,12 @@ export default function Workspace() {
                     }}
                   >
                     {sites.map((s) => (
-                      <option key={s.site_id} value={s.site_id}>
-                        {s.organization} / {s.site}
+                      <option
+                        key={s.site_id ?? s.org_id}
+                        value={s.site_id ?? s.org_id}
+                      >
+                        {s.organization}
+                        {s.site && " / " + s.site}
                       </option>
                     ))}
                   </select>
@@ -515,6 +518,10 @@ export default function Workspace() {
                     Organization name
                     <input name="title" required maxLength={90} />
                   </label>
+                  <p>
+                    You’ll own this empty workspace. Add facilities and storage
+                    rooms when you’re ready.
+                  </p>
                   <button disabled={busy}>Create free workspace</button>
                 </form>
               </details>
@@ -522,12 +529,36 @@ export default function Workspace() {
             {current && (
               <>
                 <h2>
-                  {current.organization} / {current.site}
+                  {current.organization}
+                  {current.site && " / " + current.site}
                 </h2>
                 <p>
                   {current.employee} · {current.job}
                 </p>
-                {current.job === "owner" && team && (
+                {current.job === "owner" && !current.site_id && (
+                  <form
+                    className="wcard"
+                    onSubmit={submit(async ({ name }) => {
+                      await rpc("workspace_admin", {
+                        target: current.org_id,
+                        operation: "site",
+                        value: name,
+                      });
+                      await load(current.org_id);
+                      M(
+                        "Facility created. Choose New room to add your first storage room.",
+                      );
+                    })}
+                  >
+                    <h2>Add your first facility</h2>
+                    <label>
+                      Facility name
+                      <input required name="name" maxLength={90} />
+                    </label>
+                    <button disabled={busy}>Add facility</button>
+                  </form>
+                )}
+                {current.job === "owner" && current.site_id && team && (
                   <details className="wcard" key={scope}>
                     <summary>Manage facilities and employees</summary>
                     <div className="wgrid">
@@ -642,7 +673,7 @@ export default function Workspace() {
           </>
         )}
       </div>
-      {current && inventory?.scope === scope && db && (
+      {current?.site_id && inventory?.scope === scope && db && (
         <Desk
           key={scope}
           data={inventory!}

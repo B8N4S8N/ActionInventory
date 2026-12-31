@@ -28,7 +28,12 @@ const login = (name) =>
     "set role authenticated; set test.account='" + name + "@example.org'",
   );
 await login("admin");
-const org = await first("select start_free_workspace('Agency') v");
+const org = await first("select start_free_workspace('MWVCAA') v");
+assert.deepEqual(
+  (await db.query("select organization,job,site_id from my_workspaces()")).rows,
+  [{ organization: "MWVCAA", job: "owner", site_id: null }],
+);
+await first("select workspace_admin('" + org + "','site','Tanner') v");
 await db.exec("reset role");
 const site = await first(
   "insert into action_private.facilities(org,name) values('" +
@@ -47,7 +52,7 @@ await db.exec("set role anon");
 const preview = (email, code) =>
   db.query("select * from begin_workspace_login($1,$2)", [email, code]);
 assert.deepEqual((await preview("Employee@example.org", token)).rows, [
-  { agency: "Agency", facility: "Lodge", job: "staff" },
+  { agency: "MWVCAA", facility: "Lodge", job: "staff" },
 ]);
 assert.equal((await preview("admin@example.org", token)).rows.length, 0);
 assert.equal((await preview("employee@example.org", null)).rows.length, 0);
@@ -85,23 +90,26 @@ assert.equal(await first(accept), org);
 assert.equal((await preview("employee@example.org", token)).rows.length, 0);
 await assert.rejects(first(accept), /unavailable/);
 assert.deepEqual(await view(), [
-  { organization: "Agency", job: "staff", site: "Lodge", employee: "Sam" },
+  { organization: "MWVCAA", job: "staff", site: "Lodge", employee: "Sam" },
   {
     organization: "Personal",
     job: "owner",
-    site: "Main",
+    site: null,
     employee: "employee@example.org",
   },
 ]);
 await login("admin");
 assert.equal((await view()).length, 2);
 const other = await first(
-  "select site_id v from my_workspaces() where site='Main'",
+  "select site_id v from my_workspaces() where site='Tanner'",
 );
 const inv = (id, op = "read", p = {}) =>
   first(
     "select inventory('" + id + "','" + op + "','" + JSON.stringify(p) + "') v",
   );
+assert.deepEqual((await inv(other)).rooms, []);
+await inv(other, "room", { name: "Laundry" });
+assert.equal((await inv(other)).rooms[0].name, "Laundry");
 await inv(other, "room", { name: "Private" });
 await inv(site, "room", { name: "Pantry" });
 const room = (await inv(site)).rooms[0].id;
